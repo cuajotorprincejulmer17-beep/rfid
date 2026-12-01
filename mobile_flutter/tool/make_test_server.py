@@ -17,9 +17,9 @@ Your real database in `project/rfid_system.db` is never opened or modified.
 
 Usage
 -----
-    python tools/make_test_server.py          # start + seed, print credentials
-    python tools/make_test_server.py --stop   # stop the test server
-    python tools/make_test_server.py --clean  # stop + delete everything
+    python mobile_flutter/tool/make_test_server.py          # start + seed, print credentials
+    python mobile_flutter/tool/make_test_server.py --stop   # stop the test server
+    python mobile_flutter/tool/make_test_server.py --clean  # stop + delete everything
 """
 
 import argparse
@@ -102,12 +102,12 @@ def copy_server():
         shutil.rmtree(code_dir, ignore_errors=True)
     os.makedirs(code_dir, exist_ok=True)
 
-    for name in ("app.py", "database.py", "app_ui.py", "student_display.py"):
+    for name in ("app.py", "config.py", "database.py", "app_ui.py", "student_display.py"):
         src = os.path.join(SOURCE, name)
         if os.path.isfile(src):
             shutil.copy2(src, os.path.join(code_dir, name))
 
-    for folder in ("api", "tools"):
+    for folder in ("api", "jobs", "migrations", "services", "tools"):
         src = os.path.join(SOURCE, folder)
         if os.path.isdir(src):
             shutil.copytree(
@@ -124,6 +124,8 @@ def start_server():
     env = dict(os.environ)
     env["ADMIN_API_KEY"] = ADMIN_KEY
     env["PYTHONUNBUFFERED"] = "1"
+    env["RFID_DB"] = os.path.join(STATE_DIR, "data", "rfid_system.db")
+    env["PORT"] = str(PORT)
 
     code_dir = os.path.join(STATE_DIR, "code")
     data_dir = os.path.join(STATE_DIR, "data")
@@ -367,7 +369,7 @@ def main():
 
     if is_up():
         say(f"A server is already listening on port {PORT}.")
-        say("Stop it first with:  python tools/make_test_server.py --stop")
+        say("Stop it first with:  python mobile_flutter/tool/make_test_server.py --stop")
         return
 
     say("Setting up an ISOLATED PULSE test server")
@@ -393,8 +395,8 @@ def main():
     say("  Sign in with those, then the app will show a 'Time in recorded'")
     say("  attendance card and an inbox row.")
     say("")
-    say("  Stop the server : python tools/make_test_server.py --stop")
-    say("  Delete it all   : python tools/make_test_server.py --clean")
+    say("  Stop the server : python mobile_flutter/tool/make_test_server.py --stop")
+    say("  Delete it all   : python mobile_flutter/tool/make_test_server.py --clean")
     say("=" * 62)
 
 

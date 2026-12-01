@@ -1,5 +1,5 @@
 {
-  "server": "http://127.0.0.1:5001",
-  "theme": "light",
-  "page_size": 5
+  "server": "http://192.168.5.234:5001",
+  "theme": "maroon",
+  "page_size": 15
 }

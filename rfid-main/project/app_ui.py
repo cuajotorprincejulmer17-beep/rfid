@@ -11,6 +11,7 @@ import requests
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_FILE = os.path.join(BASE_DIR, "ui_settings.json")
 DEFAULT_SETTINGS = {"server": "http://127.0.0.1:5001", "theme": "dark", "page_size": 8}
+UI_FONT_FAMILY = "Segoe UI"
 
 
 def format_name_for_display(record):
@@ -22,6 +23,14 @@ def format_name_for_display(record):
     return str(record.get("name") or "")
 
 PAGES = ("Dashboard", "Register Card", "Registered Cards", "Recent Taps", "Reports", "Settings")
+NAV_ICONS = {
+    "Dashboard": "▦",
+    "Register Card": "＋",
+    "Registered Cards": "▤",
+    "Recent Taps": "◷",
+    "Reports": "▥",
+    "Settings": "⚙",
+}
 PAGE_META = {
     "Dashboard": ("Dashboard", "Live overview of cards and today's attendance"),
     "Register Card": ("Register Card", "Capture a card UID and register the person"),
@@ -33,34 +42,86 @@ PAGE_META = {
 
 THEMES = {
     "dark": {
-        "bg": "#05070B", "sidebar": "#080B11", "panel": "#0B1018", "panel_2": "#0E141E",
-        "border": "#202B39", "ctrl_border": "#202B39",
-        "text": "#F3F7FA", "muted": "#7F8B99", "label": "#B8C2CD",
-        "blue": "#4D9FFF", "cyan": "#54E0D0", "green": "#63E6A8", "red": "#E86B78",
-        "amber": "#E9B96E", "purple": "#B7A2E5",
-        "entry": "#080C12", "hover": "#17212D", "sep": "#18212C",
-        "nav_text": "#AEB8C4", "nav_hover": "#121B27", "nav_active": "#0E141E",
-        "primary": "#176D73", "primary_hover": "#20858B", "primary_text": "#F3F7FA",
-        "primary_border": "#176D73",
-        "danger_fg": "#261317", "danger_hover": "#3A1C22", "danger_border": "#4A252D",
-        "scroll": "#273341", "scroll_hover": "#3A4A5B",
-        "avatar": "#1A2632", "logo_bg": "#10252A", "accent": "#4D9FFF", "accent_hover": "#347EC4",
-        "glow": "#4D9FFF",
+        "bg": "#080C12", "sidebar": "#070B10", "panel": "#0D131D", "panel_2": "#111A26",
+        "border": "#223142", "ctrl_border": "#2A3A4B",
+        "text": "#F4F7FB", "muted": "#8FA3B9", "label": "#C2CEDA",
+        "blue": "#68A8E8", "cyan": "#54C9C0", "green": "#22C55E", "green_text": "#22C55E",
+        "red": "#F05268", "red_text": "#F05268", "amber": "#E9B96E", "purple": "#B7A2E5",
+        "entry": "#0A111B", "hover": "#172333", "sep": "#1A2633",
+        "nav_text": "#AFC0D0", "nav_hover": "#121C28", "nav_active": "#1B2A38",
+        "nav_active_text": "#FFFFFF", "sidebar_text": "#F4F7FB", "sidebar_muted": "#9DAFC0",
+        "sidebar_panel": "#0D1721", "sidebar_border": "#203140", "soft": "#15343A",
+        "primary": "#167D86", "primary_hover": "#176F76", "button_primary": "#167D86",
+        "primary_text": "#FFFFFF",
+        "primary_border": "#167D86", "secondary_hover": "#172333", "secondary_hover_text": "#F4F7FB",
+        "disabled_bg": "#202A36", "disabled_border": "#354456", "disabled_text": "#9BAABC",
+        "danger_fg": "#2A171D", "danger_hover": "#49222B", "danger_hover_text": "#FFFFFF",
+        "danger_border": "#63303B",
+        "scroll": "#2A3949", "scroll_hover": "#3B4D60",
+        "avatar": "#17232F", "logo_bg": "#102A2C", "accent": "#167D86",
+        "accent_hover": "#176F76", "glow": "#176F76", "decoration": "#111A24",
     },
     "light": {
-        "bg": "#DCD5F2", "sidebar": "#EDE8FC", "panel": "#F7F4FF", "panel_2": "#EDE7FB",
-        "border": "#FFFFFF", "ctrl_border": "#D6CAF3",
-        "text": "#22173F", "muted": "#6E6790", "label": "#4B4170",
-        "blue": "#5B7CFA", "cyan": "#7A5CF0", "green": "#2FA37A", "red": "#D4546A",
-        "amber": "#CC8A2E", "purple": "#8B5CF6",
-        "entry": "#FDFCFF", "hover": "#E2D7FF", "sep": "#E4DCF7",
-        "nav_text": "#4B4170", "nav_hover": "#E2D7FF", "nav_active": "#DCCFFF",
-        "primary": "#BBA6FB", "primary_hover": "#D3C4FF", "primary_text": "#2A1A63",
-        "primary_border": "#A98BFF",
-        "danger_fg": "#FCEBEF", "danger_hover": "#F9D3DB", "danger_border": "#F0BCC6",
-        "scroll": "#CFC3F0", "scroll_hover": "#B7A2F0",
-        "avatar": "#E2D7FF", "logo_bg": "#E2D7FF", "accent": "#8B6CF0", "accent_hover": "#B9A3FF",
-        "glow": "#A98BFF",
+        "bg": "#F5F7FA", "sidebar": "#FFFFFF", "panel": "#FFFFFF", "panel_2": "#F0F3F7",
+        "border": "#E0E6ED", "ctrl_border": "#CDD6E0",
+        "text": "#243247", "muted": "#5F6F84", "label": "#44556B",
+        "blue": "#526B91", "cyan": "#526B91", "green": "#16A05D", "green_text": "#087542",
+        "red": "#DC3545", "red_text": "#B42332", "amber": "#946000", "purple": "#745DA8",
+        "entry": "#FFFFFF", "hover": "#E8EEF5", "sep": "#E4EAF0",
+        "nav_text": "#4A5C73", "nav_hover": "#F0F3F7", "nav_active": "#E8EEF5",
+        "nav_active_text": "#243247", "sidebar_text": "#243247", "sidebar_muted": "#5F6F84",
+        "sidebar_panel": "#F8FAFC", "sidebar_border": "#E0E6ED", "soft": "#E8EEF5",
+        "primary": "#526B91", "primary_hover": "#405879", "button_primary": "#526B91",
+        "primary_text": "#FFFFFF",
+        "primary_border": "#526B91", "secondary_hover": "#E8EEF5", "secondary_hover_text": "#243247",
+        "disabled_bg": "#EAEEF3", "disabled_border": "#D8E0E8", "disabled_text": "#7A8797",
+        "danger_fg": "#FDECEF", "danger_hover": "#B42332", "danger_hover_text": "#FFFFFF",
+        "danger_border": "#EDB7BE",
+        "scroll": "#CBD5E1", "scroll_hover": "#AEBCCA",
+        "avatar": "#E8EEF5", "logo_bg": "#E8EEF5", "accent": "#526B91",
+        "accent_hover": "#405879", "glow": "#758FB0", "decoration": "#EDF1F6",
+    },
+    "maroon": {
+        "bg": "#FBF6F9", "sidebar": "#50002F", "panel": "#FFFFFF", "panel_2": "#FFFFFF",
+        "border": "#EAD8E3", "ctrl_border": "#EAD8E3",
+        "text": "#35152B", "muted": "#806779", "label": "#5F4053",
+        "blue": "#1B476C", "cyan": "#850044", "green": "#16A05D", "green_text": "#087542",
+        "red": "#DC3545", "red_text": "#B42332", "amber": "#946000", "purple": "#745269",
+        "entry": "#FFFFFF", "hover": "#F8E6EF", "sep": "#F0E2EA",
+        "nav_text": "#F8E6EF", "nav_hover": "#6A1647", "nav_active": "#A12A68",
+        "nav_active_text": "#FFFFFF", "sidebar_text": "#FFFFFF",
+        "sidebar_muted": "#EAD8E3", "sidebar_panel": "#650E3E",
+        "sidebar_border": "#762052", "soft": "#F8E6EF",
+        "primary": "#850044", "primary_hover": "#50002F", "button_primary": "#850044",
+        "primary_text": "#FFFFFF",
+        "primary_border": "#850044", "secondary_hover": "#50002F", "secondary_hover_text": "#FFFFFF",
+        "disabled_bg": "#F0E7EC",
+        "disabled_border": "#D9C3CF", "disabled_text": "#725665",
+        "danger_fg": "#FDECEF", "danger_hover": "#B42332", "danger_hover_text": "#FFFFFF",
+        "danger_border": "#E9AAB5",
+        "scroll": "#D9B6C8", "scroll_hover": "#C991AF",
+        "avatar": "#F8E6EF", "logo_bg": "#F8E6EF", "accent": "#850044",
+        "accent_hover": "#50002F", "glow": "#B75A88", "decoration": "#F2E7ED",
+    },
+    "green": {
+        "bg": "#F1F8F4", "sidebar": "#004D35", "panel": "#FFFFFF", "panel_2": "#E9F4ED",
+        "border": "#CDE5D6", "ctrl_border": "#C5DDCE",
+        "text": "#163C2B", "muted": "#5C7467", "label": "#365D49",
+        "blue": "#1B476C", "cyan": "#007F3E", "green": "#16A05D", "green_text": "#087542",
+        "red": "#DC3545", "red_text": "#B42332", "amber": "#946000", "purple": "#745269",
+        "entry": "#FFFFFF", "hover": "#DDF2E5", "sep": "#D9EDE0",
+        "nav_text": "#EAF7EF", "nav_hover": "#006448", "nav_active": "#00A66C",
+        "nav_active_text": "#002D1D", "sidebar_text": "#FFFFFF", "sidebar_muted": "#D0E9DA",
+        "sidebar_panel": "#003824", "sidebar_border": "#1A7655", "soft": "#DDF2E5",
+        "primary": "#008B43", "primary_hover": "#006F36", "button_primary": "#007F3E",
+        "primary_text": "#FFFFFF",
+        "primary_border": "#007F3E", "secondary_hover": "#DDF2E5", "secondary_hover_text": "#163C2B",
+        "disabled_bg": "#E7F0EA", "disabled_border": "#C8D9CE", "disabled_text": "#6F8177",
+        "danger_fg": "#FDECEF", "danger_hover": "#B42332", "danger_hover_text": "#FFFFFF",
+        "danger_border": "#EDB7BE",
+        "scroll": "#C0D9C9", "scroll_hover": "#9CC7AB",
+        "avatar": "#DDF2E5", "logo_bg": "#DDF2E5", "accent": "#008B43",
+        "accent_hover": "#006F36", "glow": "#00A66C", "decoration": "#E4F1E8",
     },
 }
 
@@ -105,7 +166,8 @@ class DataTable:
 
         title = "Registered Cards" if kind == "users" else "Recent Taps (In/Out)"
         ctk.CTkLabel(toolbar, text=title, text_color=t["text"],
-                     font=ctk.CTkFont(size=14, weight="bold")).grid(row=0, column=0, sticky="w", padx=4)
+                     font=ctk.CTkFont(family=UI_FONT_FAMILY, size=14, weight="bold"))\
+            .grid(row=0, column=0, sticky="w", padx=4)
 
         self.filter_var = tk.StringVar(value="All")
         values = ["All", "Students", "Visitors"] if kind == "users" else \
@@ -127,7 +189,9 @@ class DataTable:
         footer = ctk.CTkFrame(parent, fg_color="transparent")
         footer.grid(row=2, column=0, sticky="ew", padx=17, pady=(3, 13))
         footer.grid_columnconfigure(0, weight=1)
-        self.result_count = ctk.CTkLabel(footer, text="", text_color=t["muted"], font=ctk.CTkFont(size=10))
+        self.result_count = ctk.CTkLabel(
+            footer, text="", text_color=t["muted"],
+            font=ctk.CTkFont(family=UI_FONT_FAMILY, size=10))
         self.result_count.grid(row=0, column=0, sticky="w")
 
         self.delete_button = None
@@ -137,15 +201,15 @@ class DataTable:
             self.edit_button = app.btn(footer, "Edit student", command=self.edit_selected,
                                        width=112, height=32)
             self.edit_button.grid(row=0, column=1, padx=(0, 8))
-            self.edit_button.configure(state="disabled")
+            app.set_button_state(self.edit_button, "disabled")
             self.code_button = app.btn(footer, "Activation code", command=self.code_selected,
                                        width=128, height=32)
             self.code_button.grid(row=0, column=2, padx=(0, 8))
-            self.code_button.configure(state="disabled")
+            app.set_button_state(self.code_button, "disabled")
             self.delete_button = app.btn(footer, "Delete selected", command=self.delete_selected,
                                          kind="danger", width=132, height=32)
             self.delete_button.grid(row=0, column=3, padx=(0, 12))
-            self.delete_button.configure(state="disabled")
+            app.set_button_state(self.delete_button, "disabled")
             page_column = 4
         else:
             page_column = 1
@@ -153,7 +217,7 @@ class DataTable:
                                        kind="ghost", width=78, height=30)
         self.previous_button.grid(row=0, column=page_column, padx=(16, 3) if kind == "users" else 3)
         self.page_label = ctk.CTkLabel(footer, text="1 / 1", width=55, text_color=t["muted"],
-                                       font=ctk.CTkFont(size=10))
+                                       font=ctk.CTkFont(family=UI_FONT_FAMILY, size=10))
         self.page_label.grid(row=0, column=page_column + 1, padx=3)
         self.next_button = app.btn(footer, "Next", command=lambda: self.change_page(1),
                                    kind="ghost", width=60, height=30)
@@ -208,7 +272,7 @@ class DataTable:
             weight = weights[column]
             self.table.grid_columnconfigure(column, weight=weight, minsize=36 if weight == 0 else 70)
             ctk.CTkLabel(self.table, text=title, anchor="w", text_color=t["muted"],
-                         font=ctk.CTkFont(size=10, weight="bold"))\
+                         font=ctk.CTkFont(family=UI_FONT_FAMILY, size=10, weight="bold"))\
                 .grid(row=0, column=column, sticky="ew", padx=9, pady=(8, 11))
 
         rows = self.rows()
@@ -221,7 +285,8 @@ class DataTable:
         if not visible:
             filtered = bool(self.search.get().strip()) or self.filter_var.get() != "All"
             ctk.CTkLabel(self.table, text="No matching records." if filtered else "No records yet.",
-                         text_color=t["muted"], font=ctk.CTkFont(size=12))\
+                         text_color=t["muted"],
+                         font=ctk.CTkFont(family=UI_FONT_FAMILY, size=12))\
                 .grid(row=1, column=0, columnspan=len(columns), sticky="ew", pady=45)
         else:
             for index, data in enumerate(visible):
@@ -234,8 +299,10 @@ class DataTable:
             label += "  |  Latest 30 attendance records"
         self.result_count.configure(text=label)
         self.page_label.configure(text=f"{self.page + 1} / {total_pages}")
-        self.previous_button.configure(state="normal" if self.page > 0 else "disabled")
-        self.next_button.configure(state="normal" if self.page + 1 < total_pages else "disabled")
+        self.app.set_button_state(
+            self.previous_button, "normal" if self.page > 0 else "disabled")
+        self.app.set_button_state(
+            self.next_button, "normal" if self.page + 1 < total_pages else "disabled")
         if self.delete_button is not None:
             self.update_delete_button()
 
@@ -265,7 +332,8 @@ class DataTable:
             elif column in (2, 6):
                 color = t["muted"]
             ctk.CTkLabel(self.table, text=str(value), anchor="w", text_color=color,
-                         font=ctk.CTkFont(size=10)).grid(row=row, column=column, sticky="ew", padx=9, pady=8)
+                         font=ctk.CTkFont(family=UI_FONT_FAMILY, size=10))\
+                .grid(row=row, column=column, sticky="ew", padx=9, pady=8)
         self.separator(row + 1, 7)
 
     def log_row(self, row, log):
@@ -285,20 +353,23 @@ class DataTable:
                 color = t["green"] if value == "Still in" else (t["amber"] if value == "Not timed out" else t["text"])
             elif column == 5:
                 color = t["amber"] if flag == "MISSING_TIME_OUT" else (t["red"] if flag == "OVERSTAY" else t["muted"])
+            color = self.app.status_text_color(color)
             ctk.CTkLabel(self.table, text=str(value), anchor="w", text_color=color,
-                         font=ctk.CTkFont(size=10)).grid(row=row, column=column, sticky="ew", padx=9, pady=10)
+                         font=ctk.CTkFont(family=UI_FONT_FAMILY, size=10))\
+                .grid(row=row, column=column, sticky="ew", padx=9, pady=10)
         self.separator(row + 1, 6)
 
     def update_delete_button(self):
         if self.delete_button is not None:
-            self.delete_button.configure(state="normal" if self.selected.get() else "disabled")
+            self.app.set_button_state(
+                self.delete_button, "normal" if self.selected.get() else "disabled")
         if self.edit_button is not None:
             selected = next((user for user in self.app.users
                              if user["rfid_uid"] == self.selected.get()), None)
             is_student = "normal" if selected and selected.get("role") == "student" else "disabled"
-            self.edit_button.configure(state=is_student)
+            self.app.set_button_state(self.edit_button, is_student)
             if self.code_button is not None:
-                self.code_button.configure(state=is_student)
+                self.app.set_button_state(self.code_button, is_student)
 
     def code_selected(self):
         uid = self.selected.get()
@@ -330,7 +401,7 @@ class RfidApp(ctk.CTk):
 
         self.title("RFID Attendance | Admin")
         self.geometry("1360x850")
-        self.minsize(1020, 700)
+        self.minsize(900, 640)
         self.configure(fg_color=self.t["bg"])
 
         self.users = []
@@ -345,6 +416,9 @@ class RfidApp(ctk.CTk):
         self.nav_buttons = {}
         self.pages = {}
         self.tables = {}
+        self._button_styles = {}
+        self.compact_layout = None
+        self.bind("<Configure>", self._on_window_configure, add="+")
 
         self.build_layout()
         self.refresh_all()
@@ -353,11 +427,18 @@ class RfidApp(ctk.CTk):
     # ---- theme -----------------------------------------------------------------------
     @property
     def glass(self):
-        return self.theme_mode == "light"
+        return self.theme_mode != "dark"
 
     def apply_theme(self):
         self.t = THEMES[self.theme_mode]
-        ctk.set_appearance_mode(self.theme_mode)
+        ctk.set_appearance_mode("dark" if self.theme_mode == "dark" else "light")
+
+    def status_text_color(self, color):
+        if color == self.t["green"]:
+            return self.t.get("green_text", color)
+        if color == self.t["red"]:
+            return self.t.get("red_text", color)
+        return color
 
     def toggle_theme(self):
         self.set_theme("light" if self.theme_mode == "dark" else "dark")
@@ -387,6 +468,8 @@ class RfidApp(ctk.CTk):
         for child in self.winfo_children():
             child.destroy()
         self.nav_buttons, self.pages, self.tables = {}, {}, {}
+        self._button_styles.clear()
+        self.compact_layout = None
         self.build_layout()
         if keep:
             self.uid_entry.insert(0, keep["uid"])
@@ -413,7 +496,7 @@ class RfidApp(ctk.CTk):
         return found
 
     def glow_border(self, widget, rest=None, tree=False):
-        """Light mode only: soft purple glow ring while the pointer is over the widget."""
+        """Add a subtle theme-colored border while the pointer is over the widget."""
         if not self.glass:
             return widget
         t = self.t
@@ -472,27 +555,72 @@ class RfidApp(ctk.CTk):
     def btn(self, parent, text, command=None, kind="default", width=None, height=36, **extra):
         t = self.t
         styles = {
-            "default": (t["panel_2"], t["hover"], t["text"], t["ctrl_border"], 1),
-            "primary": (t["primary"], t["primary_hover"], t["primary_text"], t["primary_border"], 1),
-            "danger": (t["danger_fg"], t["danger_hover"], t["red"], t["danger_border"], 1),
-            "ghost": ("transparent", t["hover"], t["text"], t["ctrl_border"], 0),
+            "default": (t["panel_2"], t["secondary_hover"], t["text"], t["ctrl_border"], 1),
+            "primary": (
+                t["button_primary"], t["primary_hover"], t["primary_text"], t["primary_border"], 1),
+            "danger": (t["danger_fg"], t["danger_hover"],
+                       self.status_text_color(t["red"]), t["danger_border"], 1),
+            "ghost": ("transparent", t["secondary_hover"], t["text"], t["ctrl_border"], 0),
         }
         fg, hover, color, border, border_width = styles[kind]
         options = dict(text=text, command=command, height=height, corner_radius=10, fg_color=fg,
                        hover_color=hover, border_width=border_width, border_color=border,
-                       text_color=color, font=ctk.CTkFont(size=11, weight="bold"))
+                       text_color=color, text_color_disabled=t.get("disabled_text", t["muted"]),
+                       font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11, weight="bold"))
         if width:
             options["width"] = width
         options.update(extra)
         button = ctk.CTkButton(parent, **options)
+        self._button_styles[button] = {
+            key: options[key]
+            for key in ("fg_color", "hover_color", "text_color", "border_color", "border_width")
+        }
         self.glow_border(button, rest=lambda: (border, border_width))
+
+        if kind in ("default", "ghost", "danger"):
+            hover_text = t["danger_hover_text"] if kind == "danger" else t["secondary_hover_text"]
+
+            def hover_in(_event=None):
+                if button.cget("state") == "normal":
+                    button.configure(text_color=hover_text)
+
+            def hover_out(_event=None):
+                if button.cget("state") == "normal":
+                    button.configure(text_color=color)
+
+            button.bind("<Enter>", hover_in, add="+")
+            button.bind("<Leave>", hover_out, add="+")
+
+        def focus_in(_event=None):
+            button.configure(border_color=t["glow"], border_width=2)
+
+        def focus_out(_event=None):
+            button.configure(border_color=border, border_width=border_width)
+
+        button.bind("<FocusIn>", focus_in, add="+")
+        button.bind("<FocusOut>", focus_out, add="+")
         return button
+
+    def set_button_state(self, button, state, **options):
+        if state == "disabled":
+            style = {
+                "fg_color": self.t["disabled_bg"],
+                "hover_color": self.t["disabled_bg"],
+                "text_color": self.t["disabled_text"],
+                "border_color": self.t["disabled_border"],
+            }
+        else:
+            style = dict(self._button_styles[button])
+        style.update(options)
+        options = style
+        button.configure(state=state, **options)
 
     def entry(self, parent, placeholder="", width=None, height=38):
         t = self.t
         options = dict(height=height, fg_color=t["entry"], border_color=t["ctrl_border"],
                        text_color=t["text"], placeholder_text=placeholder,
-                       placeholder_text_color=t["muted"], corner_radius=10)
+                       placeholder_text_color=t["muted"], corner_radius=10,
+                       font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11))
         if width:
             options["width"] = width
         field = ctk.CTkEntry(parent, **options)
@@ -532,7 +660,8 @@ class RfidApp(ctk.CTk):
             button_color=t["panel_2"], button_hover_color=t["hover"],
             text_color=t["text"], dropdown_fg_color=t["panel"],
             dropdown_text_color=t["text"], dropdown_hover_color=t["hover"],
-            font=ctk.CTkFont(size=11), dropdown_font=ctk.CTkFont(size=11),
+            font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11),
+            dropdown_font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11),
             justify="left",
         )
 
@@ -550,9 +679,12 @@ class RfidApp(ctk.CTk):
                 else:
                     search.set(selected.get())
                     widget.configure(values=options)
+                widget.configure(border_color=t["ctrl_border"])
 
             widget.after(100, restore_or_select)
 
+        widget._entry.bind(
+            "<FocusIn>", lambda _event: widget.configure(border_color=t["glow"]), add="+")
         widget._entry.bind("<KeyRelease>", filter_items, add="+")
         widget._entry.bind("<FocusOut>", finish_search, add="+")
         if self.glass:
@@ -571,7 +703,8 @@ class RfidApp(ctk.CTk):
 
     def label(self, parent, text, size=11, bold=False, color=None, **kw):
         return ctk.CTkLabel(parent, text=text, text_color=color or self.t["text"],
-                            font=ctk.CTkFont(size=size, weight="bold" if bold else "normal"), **kw)
+                            font=ctk.CTkFont(family=UI_FONT_FAMILY, size=size,
+                                             weight="bold" if bold else "normal"), **kw)
 
     def card_title(self, parent, title, subtitle=None):
         box = ctk.CTkFrame(parent, fg_color="transparent")
@@ -579,6 +712,42 @@ class RfidApp(ctk.CTk):
         if subtitle:
             self.label(box, subtitle, 10, color=self.t["muted"]).pack(anchor="w", pady=(3, 0))
         return box
+
+    def settings_section_header(self, parent, icon, title, subtitle):
+        t = self.t
+        header = ctk.CTkFrame(parent, fg_color="transparent")
+        icon_badge = ctk.CTkFrame(
+            header, width=58, height=58, corner_radius=29,
+            fg_color=t.get("soft", t["panel_2"]))
+        icon_badge.pack(side="left", padx=(0, 16))
+        icon_badge.pack_propagate(False)
+        ctk.CTkLabel(
+            icon_badge, text=icon, text_color=t["cyan"],
+            font=ctk.CTkFont(family="Segoe UI Symbol", size=22, weight="bold"))\
+            .pack(expand=True)
+        self.card_title(header, title, subtitle).pack(side="left", anchor="center")
+        return header
+
+    def add_theme_decorations(self, page):
+        if self.theme_mode not in ("maroon", "green"):
+            return
+        canvas = tk.Canvas(page, bg=self.t["bg"], highlightthickness=0, bd=0, takefocus=0)
+        canvas.place(relx=0, rely=0, relwidth=1, relheight=1)
+
+        def draw(event):
+            width = max(event.width, 1)
+            height = max(event.height, 1)
+            canvas.delete("theme-decoration")
+            canvas.create_arc(
+                -width * 0.26, -height * 0.55, width * 0.42, height * 0.30,
+                start=220, extent=155, style="arc", outline=self.t["decoration"],
+                width=3, tags="theme-decoration")
+            canvas.create_arc(
+                width * 0.68, height * 0.70, width * 1.26, height * 1.42,
+                start=35, extent=165, style="arc", outline=self.t["decoration"],
+                width=3, tags="theme-decoration")
+
+        canvas.bind("<Configure>", draw, add="+")
 
     # ---- layout ------------------------------------------------------------------------
     def build_layout(self):
@@ -588,12 +757,14 @@ class RfidApp(ctk.CTk):
         self.build_sidebar()
 
         content = ctk.CTkFrame(self, fg_color=t["bg"], corner_radius=0)
+        self.content = content
         content.grid(row=0, column=1, sticky="nsew")
         content.grid_columnconfigure(0, weight=1)
         content.grid_rowconfigure(1, weight=1)
         self.build_header(content)
 
         host = ctk.CTkFrame(content, fg_color="transparent")
+        self.page_host = host
         host.grid(row=1, column=0, sticky="nsew", padx=30, pady=(0, 22))
         host.grid_columnconfigure(0, weight=1)
         host.grid_rowconfigure(0, weight=1)
@@ -610,9 +781,47 @@ class RfidApp(ctk.CTk):
             frame = ctk.CTkFrame(host, fg_color="transparent")
             frame.grid(row=0, column=0, sticky="nsew")
             frame.grid_columnconfigure(0, weight=1)
+            self.add_theme_decorations(frame)
             builder(frame)
             self.pages[name] = frame
         self.show_page(self.active_nav)
+        self.apply_responsive_layout(self.winfo_width())
+
+    def _on_window_configure(self, event):
+        if event.widget is self:
+            self.apply_responsive_layout(event.width)
+
+    def apply_responsive_layout(self, width):
+        if width <= 1:
+            width = int(self.geometry().split("x", 1)[0])
+        scale = ctk.ScalingTracker.get_widget_scaling(self)
+        compact = width / scale < 1120
+        if compact == self.compact_layout:
+            return
+        self.compact_layout = compact
+        self.sidebar.configure(width=190 if compact else 218)
+        self.page_host.grid_configure(
+            padx=18 if compact else 30,
+            pady=(0, 16 if compact else 22))
+        self.header.grid_configure(
+            padx=18 if compact else 30,
+            pady=(20, 12) if compact else (24, 14))
+        if compact:
+            self.header.grid_columnconfigure(0, weight=1)
+            self.header.grid_columnconfigure(1, weight=0)
+            self.header.grid_columnconfigure(2, weight=0)
+            self.header_titles.grid_configure(row=0, column=0, sticky="w")
+            self.admin_profile.grid_configure(row=0, column=1, sticky="e", padx=0)
+            self.status_group.grid_configure(
+                row=1, column=0, columnspan=2, sticky="w", padx=0, pady=(8, 0))
+        else:
+            self.header.grid_columnconfigure(0, weight=1)
+            self.header.grid_columnconfigure(1, weight=0)
+            self.header.grid_columnconfigure(2, weight=0)
+            self.header_titles.grid_configure(row=0, column=0, sticky="w")
+            self.status_group.grid_configure(
+                row=0, column=1, sticky="e", padx=(12, 12), pady=0)
+            self.admin_profile.grid_configure(row=0, column=2, sticky="e")
 
     def show_page(self, name):
         for key, frame in self.pages.items():
@@ -627,22 +836,28 @@ class RfidApp(ctk.CTk):
     def build_sidebar(self):
         t = self.t
         sidebar = ctk.CTkFrame(self, width=218, fg_color=t["sidebar"], corner_radius=0,
-                               border_width=1, border_color=t["border"])
+                               border_width=0 if self.theme_mode in ("maroon", "green") else 1,
+                               border_color=t["sidebar"])
+        self.sidebar = sidebar
         sidebar.grid(row=0, column=0, sticky="nsew")
         sidebar.grid_propagate(False)
 
         identity = ctk.CTkFrame(sidebar, fg_color="transparent")
         identity.pack(fill="x", padx=21, pady=(27, 32))
         ctk.CTkLabel(identity, text="R", width=38, height=38, corner_radius=12, fg_color=t["logo_bg"],
-                     text_color=t["cyan"], font=ctk.CTkFont(size=19, weight="bold")).pack(side="left")
-        ctk.CTkLabel(identity, text="RFID\nATTENDANCE", justify="left", text_color=t["text"],
-                     font=ctk.CTkFont(size=12, weight="bold")).pack(side="left", padx=11)
+                     text_color=t["cyan"],
+                     font=ctk.CTkFont(family=UI_FONT_FAMILY, size=19, weight="bold")).pack(side="left")
+        ctk.CTkLabel(identity, text="RFID\nATTENDANCE", justify="left",
+                     text_color=t.get("sidebar_text", t["text"]),
+                     font=ctk.CTkFont(family=UI_FONT_FAMILY, size=12, weight="bold"))\
+            .pack(side="left", padx=11)
 
         for label in PAGES:
             button = ctk.CTkButton(
-                sidebar, text=label, anchor="w", height=42, corner_radius=10,
+                sidebar, text=f"{NAV_ICONS[label]}   {label}", anchor="w", height=44, corner_radius=10,
                 fg_color="transparent", hover_color=t["nav_hover"], text_color=t["nav_text"],
-                border_width=0, border_color=t["glow"], font=ctk.CTkFont(size=12),
+                border_width=0, border_color=t["glow"],
+                font=ctk.CTkFont(family=UI_FONT_FAMILY, size=12),
                 command=lambda item=label: self.navigate(item))
             button.pack(fill="x", padx=13, pady=3)
             self.nav_buttons[label] = button
@@ -651,9 +866,21 @@ class RfidApp(ctk.CTk):
 
         ctk.CTkFrame(sidebar, fg_color="transparent").pack(fill="both", expand=True)
         help_panel = self.card(sidebar, radius=11)
+        help_panel.configure(
+            fg_color=t.get("sidebar_panel", t["panel"]),
+            border_color=t.get("sidebar_border", t["border"]))
         help_panel.pack(fill="x", padx=14, pady=(8, 17))
-        self.label(help_panel, "Need help?", 12, True).pack(anchor="w", padx=13, pady=(12, 3))
-        self.label(help_panel, "See PROJECT_GUIDE.md for setup.", 10, color=t["muted"],
+        help_heading = ctk.CTkFrame(help_panel, fg_color="transparent")
+        help_heading.pack(fill="x", padx=13, pady=(12, 3))
+        ctk.CTkLabel(
+            help_heading, text="?", width=22, height=22, corner_radius=11,
+            fg_color=t.get("soft", t["avatar"]),
+            text_color=t["text"], font=ctk.CTkFont(family=UI_FONT_FAMILY, size=12, weight="bold"))\
+            .pack(side="left", padx=(0, 7))
+        self.label(help_heading, "Need help?", 12, True,
+                   color=t.get("sidebar_text", t["text"])).pack(side="left")
+        self.label(help_panel, "See PROJECT_GUIDE.md for setup.", 10,
+                   color=t.get("sidebar_muted", t["muted"]),
                    wraplength=165, justify="left").pack(anchor="w", padx=13, pady=(0, 12))
         self.finish_card(help_panel)
 
@@ -668,16 +895,18 @@ class RfidApp(ctk.CTk):
             selected = label == self.active_nav
             color, width = self.nav_rest(label)
             button.configure(fg_color=t["nav_active"] if selected else "transparent",
-                             text_color=t["text"] if selected else t["nav_text"],
+                             text_color=t.get("nav_active_text", t["text"]) if selected else t["nav_text"],
                              border_color=color, border_width=width)
 
     def build_header(self, parent):
         t = self.t
         header = ctk.CTkFrame(parent, fg_color="transparent")
+        self.header = header
         header.grid(row=0, column=0, sticky="ew", padx=30, pady=(24, 14))
         header.grid_columnconfigure(0, weight=1)
 
         titles = ctk.CTkFrame(header, fg_color="transparent")
+        self.header_titles = titles
         titles.grid(row=0, column=0, sticky="w")
         self.page_title = self.label(titles, "RFID Attendance", 25, True)
         self.page_title.pack(anchor="w")
@@ -685,6 +914,7 @@ class RfidApp(ctk.CTk):
         self.page_subtitle.pack(anchor="w", pady=(3, 0))
 
         status_group = ctk.CTkFrame(header, fg_color="transparent")
+        self.status_group = status_group
         status_group.grid(row=0, column=1, sticky="e", padx=(12, 12))
         self.server_status_dot = self.label(status_group, "●", 11, color=t["amber"])
         self.server_status_dot.pack(side="left", padx=(0, 5))
@@ -696,10 +926,12 @@ class RfidApp(ctk.CTk):
         self.reader_status_text.pack(side="left")
 
         profile = self.card(header, radius=9)
+        self.admin_profile = profile
         profile.configure(fg_color=t["panel_2"], border_color=t["ctrl_border"])
         profile.grid(row=0, column=2, sticky="e")
         ctk.CTkLabel(profile, text="A", width=28, height=28, corner_radius=14, fg_color=t["avatar"],
-                     text_color=t["text"], font=ctk.CTkFont(size=11, weight="bold"))\
+                     text_color=t["text"],
+                     font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11, weight="bold"))\
             .pack(side="left", padx=(7, 8), pady=6)
         self.label(profile, "Admin", 10, True).pack(side="left", padx=(0, 8))
         toggle = self.btn(profile, "☀" if self.theme_mode == "dark" else "☾",
@@ -726,7 +958,8 @@ class RfidApp(ctk.CTk):
             self.label(card, label, 10, True, t["muted"]).pack(anchor="w", padx=16, pady=(14, 0))
             value = self.label(card, "0", 28, True)
             value.pack(anchor="w", padx=16, pady=(6, 0))
-            self.label(card, footer, 10, color=color).pack(anchor="w", padx=16, pady=(0, 14))
+            self.label(card, footer, 10, color=self.status_text_color(color))\
+                .pack(anchor="w", padx=16, pady=(0, 14))
             self.summary_cards[label] = value
             self.finish_card(card)
 
@@ -770,7 +1003,7 @@ class RfidApp(ctk.CTk):
             row = ctk.CTkFrame(flags, fg_color="transparent")
             row.pack(fill="x", padx=21, pady=4)
             self.label(row, name, 11, color=t["label"]).pack(side="left")
-            value = self.label(row, "0", 14, True, color)
+            value = self.label(row, "0", 14, True, self.status_text_color(color))
             value.pack(side="right")
             self.flag_labels[name] = value
         ctk.CTkFrame(flags, height=10, fg_color="transparent").pack()
@@ -796,6 +1029,7 @@ class RfidApp(ctk.CTk):
                 status = "Completed" if log.get("time_out") else "Still in"
             color = t["amber"] if flag == "MISSING_TIME_OUT" else (
                 t["red"] if flag == "OVERSTAY" else (t["muted"] if log.get("time_out") else t["green"]))
+            color = self.status_text_color(color)
             role = log["role"].title()
             role_color = t["blue"] if role.lower() == "student" else t["purple"]
             for col, (text, tint, bold) in enumerate(((format_name_for_display(log), t["text"], True),
@@ -853,7 +1087,8 @@ class RfidApp(ctk.CTk):
         for text, value in (("Student", "student"), ("Visitor", "visitor")):
             ctk.CTkRadioButton(choices, text=text, variable=self.role_var, value=value,
                                fg_color=t["accent"], hover_color=t["accent_hover"],
-                               text_color=t["text"], font=ctk.CTkFont(size=11))\
+                               text_color=t["text"],
+                               font=ctk.CTkFont(family=UI_FONT_FAMILY, size=11))\
                 .pack(side="left", padx=(0, 18))
 
         self.role_var.trace_add("write", lambda *_args: self._on_role_change())
@@ -1115,48 +1350,63 @@ class RfidApp(ctk.CTk):
 
         server = self.card(page)
         server.grid(row=0, column=0, sticky="ew", pady=(0, 14))
-        self.card_title(server, "Server connection", "Address of the Flask server (app.py)")\
-            .pack(anchor="w", padx=21, pady=(18, 10))
+        self.settings_section_header(
+            server, "▤", "Server connection", "Address of the Flask server (app.py)")\
+            .pack(anchor="w", padx=21, pady=(18, 16))
         row = ctk.CTkFrame(server, fg_color="transparent")
-        row.pack(fill="x", padx=21, pady=(0, 6))
-        row.grid_columnconfigure(0, weight=1)
+        row.pack(fill="x", padx=21, pady=(0, 8))
+        row.grid_columnconfigure(1, weight=1)
+        ctk.CTkLabel(
+            row, text="↗", width=28, text_color=t["muted"],
+            font=ctk.CTkFont(family="Segoe UI Symbol", size=16, weight="bold"))\
+            .grid(row=0, column=0, padx=(0, 8))
         self.server_entry = self.entry(row, "http://127.0.0.1:5001", height=38)
         self.server_entry.insert(0, self.settings["server"])
-        self.server_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
-        self.btn(row, "Save & test", command=self.apply_server, kind="primary", width=120,
-                 height=38).grid(row=0, column=1)
+        self.server_entry.grid(row=0, column=1, sticky="ew", padx=(0, 10))
+        self.btn(row, "Save & Test", command=self.apply_server, kind="primary", width=128,
+                 height=38).grid(row=0, column=2)
         self.settings_status = self.label(server, "", 10, color=t["muted"])
-        self.settings_status.pack(anchor="w", padx=21, pady=(0, 16))
+        self.settings_status.pack(anchor="w", padx=57, pady=(0, 16))
         self.finish_card(server)
 
         prefs = self.card(page)
         prefs.grid(row=1, column=0, sticky="ew", pady=(0, 14))
-        self.card_title(prefs, "Preferences", "Saved automatically to ui_settings.json")\
-            .pack(anchor="w", padx=21, pady=(18, 10))
+        self.settings_section_header(
+            prefs, "⚙", "Preferences", "Saved automatically to ui_settings.json")\
+            .pack(anchor="w", padx=21, pady=(18, 12))
         grid = ctk.CTkFrame(prefs, fg_color="transparent")
         grid.pack(fill="x", padx=21, pady=(0, 18))
         grid.grid_columnconfigure(1, weight=1)
-        self.label(grid, "Rows per page", 11, color=t["label"]).grid(row=0, column=0, sticky="w", pady=6)
+        self.label(grid, "Rows per page", 12, True, t["label"])\
+            .grid(row=0, column=0, sticky="w", pady=6)
         self.page_size_var = tk.StringVar(value=str(self.page_size()))
         self.menu(grid, ["5", "8", "10", "15"], self.page_size_var, self.set_page_size, width=100)\
             .grid(row=0, column=1, sticky="e", pady=6)
-        self.label(grid, "Appearance", 11, color=t["label"]).grid(row=1, column=0, sticky="w", pady=6)
-        segmented = ctk.CTkSegmentedButton(grid, values=["Dark", "Light"],
-                                           command=lambda v: self.after(20, lambda: self.set_theme(v)),
-                                           selected_color=t["accent"], selected_hover_color=t["accent_hover"],
-                                           unselected_color=t["panel_2"], unselected_hover_color=t["hover"],
-                                           text_color=t["text"], fg_color=t["panel_2"])
-        segmented.set(self.theme_mode.title())
-        segmented.grid(row=1, column=1, sticky="e", pady=6)
+        self.label(grid, "Appearance", 12, True, t["label"])\
+            .grid(row=1, column=0, sticky="w", pady=6)
+        selector = ctk.CTkFrame(grid, fg_color="transparent")
+        selector.grid(row=1, column=1, sticky="e", pady=6)
+        for theme_id, label in (
+                ("dark", "Dark"), ("light", "Light"), ("maroon", "Maroon"), ("green", "Green")):
+            selected = self.theme_mode == theme_id
+            text = f"✓  {label}" if selected else label
+            self.btn(
+                selector, text,
+                command=lambda mode=theme_id: self.after(
+                    20, lambda: self.set_theme(mode)),
+                kind="primary" if selected else "default",
+                width=88, height=36,
+            ).pack(side="left", padx=(0, 8))
         self.finish_card(prefs)
 
         about = self.card(page)
         about.grid(row=2, column=0, sticky="ew")
-        self.card_title(about, "About", "RFID Attendance admin panel")\
-            .pack(anchor="w", padx=21, pady=(18, 6))
+        self.settings_section_header(
+            about, "i", "About", "RFID Attendance admin panel")\
+            .pack(anchor="w", padx=21, pady=(18, 8))
         self.label(about, "Cards are registered here and the reader (app.py) records time in / time out. "
-                          "Records older than the latest 30 are not shown.", 10, color=t["muted"],
-                   wraplength=760, justify="left").pack(anchor="w", padx=21, pady=(0, 18))
+                          "Records older than the latest 30 are not shown.", 11, color=t["muted"],
+                   wraplength=860, justify="left").pack(anchor="w", padx=95, pady=(0, 18))
         self.finish_card(about)
 
     def apply_server(self):
@@ -1168,9 +1418,13 @@ class RfidApp(ctk.CTk):
         save_settings(self.settings)
         data = self.api("GET", "/last-tap")
         if data is None:
-            self.settings_status.configure(text="Saved, but the server did not respond.", text_color=self.t["red"])
+            self.settings_status.configure(
+                text="Saved, but the server did not respond.",
+                text_color=self.status_text_color(self.t["red"]))
         else:
-            self.settings_status.configure(text="Saved. Connected to the server.", text_color=self.t["green"])
+            self.settings_status.configure(
+                text="Saved. Connected to the server.",
+                text_color=self.status_text_color(self.t["green"]))
             self.refresh_all()
 
     def set_page_size(self, value):
@@ -1228,7 +1482,9 @@ class RfidApp(ctk.CTk):
         t = self.t
         color = t["green"] if online else t["red"]
         self.server_status_dot.configure(text_color=color)
-        self.server_status_text.configure(text="Server online" if online else "Server offline", text_color=color)
+        self.server_status_text.configure(
+            text="Server online" if online else "Server offline",
+            text_color=self.status_text_color(color))
         if not online:
             self.set_reader_status("Server unavailable", t["red"])
         elif self.reader_status_text.cget("text") == "Server unavailable":
@@ -1237,7 +1493,7 @@ class RfidApp(ctk.CTk):
     def set_reader_status(self, text, color=None):
         color = color or self.t["amber"]
         self.reader_status_dot.configure(text_color=color)
-        self.reader_status_text.configure(text=text, text_color=color)
+        self.reader_status_text.configure(text=text, text_color=self.status_text_color(color))
 
     def start_capture(self):
         self.stop_capture_animation()
@@ -1247,26 +1503,26 @@ class RfidApp(ctk.CTk):
                 message = "This server does not support UID capture. Run app.py from this project folder."
             else:
                 message = "Server unavailable. Start app.py from this project folder."
-            self.capture_status.configure(text=message, text_color=self.t["red"])
+            self.capture_status.configure(text=message, text_color=self.status_text_color(self.t["red"]))
             return
         if not data.get("success"):
             self.capture_status.configure(text=data.get("message", "Capture is already active."),
-                                          text_color=self.t["red"])
+                                          text_color=self.status_text_color(self.t["red"]))
             return
         self.capture_count = data["count"]
-        self.capture_button.configure(text="Waiting for card...", state="disabled")
+        self.set_button_state(self.capture_button, "disabled", text="Waiting for card...")
         self.capture_status.configure(text="PLEASE TAP YOUR RFID CARD", text_color=self.t["amber"])
         self.set_reader_status("Waiting for card", self.t["amber"])
 
     def stop_capture_animation(self):
         self.capture_animation_token += 1
         if hasattr(self, "capture_button"):
-            self.capture_button.configure(
+            self.set_button_state(
+                self.capture_button, "normal",
                 text="Capture UID",
                 fg_color=self.t["panel_2"],
                 hover_color=self.t["hover"],
                 text_color=self.t["text"],
-                state="normal",
             )
 
     def animate_capture_success(self, token, step=0):
@@ -1281,7 +1537,7 @@ class RfidApp(ctk.CTk):
             text="Card Read!" if bright else "Capture UID",
             fg_color=self.t["green"] if bright else self.t["panel_2"],
             hover_color=self.t["green"] if bright else self.t["hover"],
-            text_color=self.t["bg"] if bright else self.t["text"],
+            text_color=self.t["primary_text"] if bright else self.t["text"],
         )
         self.after(140, lambda: self.animate_capture_success(token, step + 1))
 
@@ -1306,27 +1562,31 @@ class RfidApp(ctk.CTk):
                         self.uid_entry.delete(0, "end")
                         self.uid_entry.insert(0, data["uid"])
                         self.capture_status.configure(
-                            text="CARD READ SUCCESSFULLY", text_color=self.t["green"]
+                            text="CARD READ SUCCESSFULLY",
+                            text_color=self.status_text_color(self.t["green"])
                         )
                         self.set_reader_status("Card captured", self.t["green"])
                         self.capture_animation_token += 1
                         self.animate_capture_success(self.capture_animation_token)
                     elif capture_status == "card_already_registered":
                         self.capture_status.configure(
-                            text="CARD ALREADY REGISTERED", text_color=self.t["red"]
+                            text="CARD ALREADY REGISTERED",
+                            text_color=self.status_text_color(self.t["red"])
                         )
                         self.set_reader_status("Card already registered", self.t["red"])
                     else:
                         self.capture_status.configure(
                             text=data.get("capture_message") or "Card read failed.",
-                            text_color=self.t["red"],
+                            text_color=self.status_text_color(self.t["red"]),
                         )
                     self.capture_count = None
-                    self.capture_button.configure(state="normal", text="Capture UID")
+                    self.set_button_state(self.capture_button, "normal", text="Capture UID")
             except (requests.exceptions.RequestException, ValueError, KeyError):
                 self.set_server_status(False)
                 if self.capture_count is not None:
-                    self.capture_status.configure(text="Server unavailable. Check app.py.", text_color=self.t["red"])
+                    self.capture_status.configure(
+                        text="Server unavailable. Check app.py.",
+                        text_color=self.status_text_color(self.t["red"]))
                     try:
                         requests.post(
                             self.settings["server"].rstrip("/") + "/capture/cancel",
@@ -1335,10 +1595,10 @@ class RfidApp(ctk.CTk):
                     except requests.exceptions.RequestException:
                         self.capture_status.configure(
                             text="Server unavailable. Capture cancellation was not confirmed.",
-                            text_color=self.t["red"],
+                            text_color=self.status_text_color(self.t["red"]),
                         )
                     self.capture_count = None
-                    self.capture_button.configure(state="normal", text="Capture UID")
+                    self.set_button_state(self.capture_button, "normal", text="Capture UID")
         self.after(700, self.poll_capture)
 
     # ---- data actions ----------------------------------------------------------------------

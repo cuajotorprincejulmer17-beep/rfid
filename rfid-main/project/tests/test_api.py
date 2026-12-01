@@ -20,8 +20,8 @@ from api.common import limiter  # noqa: E402
 
 push.RETRY_DELAYS = [0.05, 0.05]
 ADMIN = {"X-Admin-Key": os.environ["ADMIN_API_KEY"]}
-TOKEN = "ExponentPushToken[abcdefghijklmnopqrstuv]"
-TOKEN2 = "ExponentPushToken[zzzzzzzzzzzzzzzzzzzzzz]"
+TOKEN = "fcm_test_token_abcdefghijklmnopqrstuvwxyz0123456789"
+TOKEN2 = "fcm_test_token_zyxwvutsrqponmlkjihgfedcba9876543210"
 
 
 class Base(unittest.TestCase):
@@ -627,7 +627,7 @@ class Notifications(Base):
         self.assertEqual(items[0]["title"], "Attendance Recorded")
         self.assertIn("time in", items[0]["body"])
         self.assertEqual(len(self.sent), 1)
-        self.assertEqual(self.sent[0]["to"], TOKEN)
+        self.assertEqual(self.sent[0]["token"], TOKEN)
         from unittest import mock
         last_tap = db.uid_exists(s["uid"])["last_successful_tap"]
         with mock.patch("database.unix_time", return_value=last_tap + 60):
@@ -733,16 +733,15 @@ class Notifications(Base):
             row = c.execute("SELECT push_status, push_attempts FROM notifications WHERE category='attendance'").fetchone()
         self.assertEqual(row["push_status"], "sent")
 
-    def test_receipt_check_disables_unregistered_device(self):
+    def test_fcm_reports_an_unregistered_device_at_send_time(self):
         s = self.student()
         self.register_device(s)
+        push.send_messages = lambda messages: [
+            {"status": "error", "kind": "UnregisteredError", "code": "NOT_FOUND"}
+            for _ in messages
+        ]
         self.tap(s["uid"])
         self.settle()
-        with closing(db.get_conn()) as c:
-            c.execute("UPDATE push_tickets SET created_at = '2000-01-01 00:00:00'")
-        push.get_receipts = lambda ids: {i: {"status": "error", "details": {"error": "DeviceNotRegistered"}}
-                                         for i in ids}
-        push.check_receipts()
         with closing(db.get_conn()) as c:
             self.assertIsNotNone(c.execute("SELECT disabled_at FROM push_devices").fetchone()[0])
 
@@ -751,7 +750,7 @@ class DevicesContactsAdmin(Base):
     def test_device_validation_and_reassignment(self):
         a = self.student("AA11", "Ana", "S-1")
         b = self.student("BB22", "Ben", "S-2")
-        bad = self.auth("post", "/devices", a["access"], json={"token": "not-a-token-at-all-xxxxxxxx",
+        bad = self.auth("post", "/devices", a["access"], json={"token": "too-short",
                                                                "platform": "android"})
         self.assertEqual(bad.status_code, 400)
         self.register_device(a)

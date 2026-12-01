@@ -13,11 +13,11 @@ Open a **new** PowerShell window (the environment variables were set for new
 shells only — an old window will still say `flutter: command not found`).
 
 ```powershell
-cd C:\Users\cuajo\OneDrive\Desktop\rfid-main\mobile_flutter
+cd C:\Users\cuajo\OneDrive\Desktop\rfid-main-team\mobile_flutter
 
 flutter --version      # expect 3.47.7
 flutter analyze        # expect: No issues found!
-flutter test           # expect: All tests passed! (207 tests)
+flutter test           # expect: All tests passed! (116 tests)
 ```
 
 Build the APK:
@@ -40,7 +40,7 @@ database in `%TEMP%\pulse_test_server\data`, so a fresh empty one is created
 on the first run and then reused.
 
 ```powershell
-cd C:\Users\cuajo\OneDrive\Desktop\rfid-main
+cd C:\Users\cuajo\OneDrive\Desktop\rfid-main-team
 python mobile_flutter\tool\make_test_server.py
 ```
 
@@ -54,7 +54,7 @@ It prints:
   Password       : pulse-test-1234
 ```
 
-It also registers a card (`000000000001`) and posts a **real** RFID tap, so
+It also registers a card (`000000000001`) and simulates an RFID tap, so
 attendance and the inbox already have data.
 
 The database **persists across restarts**, so `--stop` then a fresh start
@@ -81,9 +81,9 @@ $SdkRoot = "$env:LOCALAPPDATA\Android\Sdk"
 In a **second** window, install and launch:
 
 ```powershell
-cd C:\Users\cuajo\OneDrive\Desktop\rfid-main\mobile_flutter
+cd C:\Users\cuajo\OneDrive\Desktop\rfid-main-team\mobile_flutter
 adb install -r build\app\outputs\flutter-apk\app-debug.apk
-adb shell monkey -p com.pulse.pulse_flutter -c android.intent.category.LAUNCHER 1
+adb shell monkey -p com.forgedapp.pulserfid -c android.intent.category.LAUNCHER 1
 ```
 
 Or use `flutter run` for hot reload:
@@ -101,7 +101,44 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5001
 
 ---
 
-## 4. What to check by hand
+## 4. Test on a physical Android phone (USB recommended)
+
+Connect the phone over USB, enable USB debugging, and confirm `adb devices`
+lists it as `device`. With the isolated test server running, forward the
+phone's localhost port to the PC:
+
+```powershell
+adb devices
+adb reverse tcp:5001 tcp:5001
+adb reverse --list
+```
+
+Build an APK whose default server address works through that USB tunnel, then
+install and launch it:
+
+```powershell
+cd C:\Users\cuajo\OneDrive\Desktop\rfid-main-team\mobile_flutter
+flutter build apk --release --dart-define=API_BASE_URL=http://127.0.0.1:5001
+adb install -r build\app\outputs\flutter-apk\app-release.apk
+adb shell monkey -p com.forgedapp.pulserfid -c android.intent.category.LAUNCHER 1
+```
+
+On the sign-in screen, open **School server**, set
+`http://127.0.0.1:5001`, and tap **Test connection**. It should report
+**"Connected. The school server answered."** Then sign in with the test
+student credentials above. Keep the USB tunnel active while testing; remove it
+with `adb reverse --remove tcp:5001`.
+
+**Wi-Fi alternative:** connect the phone and PC to the same trusted Wi-Fi.
+Set the app's server address to `http://<PC-Wi-Fi-IPv4>:5001` (find the PC
+address with `ipconfig`). If Windows Firewall blocks the connection, allow
+TCP port 5001 on the **Private** network profile. `10.0.2.2` is emulator-only;
+`127.0.0.1` works on a phone only with the USB reverse tunnel. Do not expose
+the test server on a public network.
+
+---
+
+## 5. What to check by hand
 
 | # | Where | What to do | Expected |
 |---|---|---|---|
@@ -124,7 +161,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5001
 
 ---
 
-## 5. Testing the RFID tap
+## 6. Testing the RFID tap
 
 The app never submits attendance — the server decides, in one transaction,
 when a physical card is tapped. To simulate a tap without hardware:
@@ -143,7 +180,7 @@ sends — `POST /timeout-arm` on the app root.
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -155,17 +192,17 @@ sends — `POST /timeout-arm` on the app root.
 | Emulator won't start: "multiple emulators with the same AVD" | One is already running | `adb emu kill`, then start it again |
 | Emulator: "hasCompatibleHypervisor … not met" | The hypervisor driver is missing | `sdkmanager "extras;google;Android_Emulator_Hypervisor_Driver"`, then `cd` into the driver folder and run `silent_install.bat` as admin |
 | Port 5001 already in use | An old test server is running | `python mobile_flutter\tool\make_test_server.py --clean` |
-| Cleartext HTTP blocked | A **release** build | Cleartext is allowed in the debug manifest only. A release build needs HTTPS |
+| Cleartext HTTP blocked | App manifest does not allow HTTP | The current main manifest allows HTTP for local testing. Use HTTPS for production deployments |
 
 ---
 
-## 7. Backend tests (read-only)
+## 8. Backend tests (read-only)
 
 The Python suite is the baseline for the server and never touches your
 real database (it builds its own):
 
 ```powershell
-cd C:\Users\cuajo\OneDrive\Desktop\rfid-main\project
+cd C:\Users\cuajo\OneDrive\Desktop\rfid-main-team\project
 python -m unittest tests.test_api -v
 ```
 

@@ -46,7 +46,6 @@ const char* FIRMWARE    = "2.0.0";
 #define I2C_SDA            21
 #define I2C_SCL            22
 #define LCD_ADDRESS        0x27   // try 0x3F if the LCD stays blank
-#define TIMEOUT_BUTTON_PIN -1     // -1 when there is no button
 #define LED_RED_PIN        32     // access denied, cooldown, server error (GPIO 34-39 are input-only)
 #define LED_BLUE_PIN       14     // TIME IN
 #define LED_WHITE_PIN      26     // TIME OUT

@@ -3,3 +3,4 @@ requests>=2.31
 waitress>=3.0
 customtkinter>=5.2.2
 PySide6>=6.7
+firebase-admin>=6.5

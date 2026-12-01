@@ -1,12 +1,47 @@
 import os
 import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app_ui import RfidApp, format_name_for_display
+from app_ui import THEMES, RfidApp, format_name_for_display, load_settings, save_settings
+
+
+class ThemeTests(unittest.TestCase):
+    def test_four_themes_share_the_same_palette_tokens(self):
+        self.assertEqual(set(THEMES), {"dark", "light", "maroon", "green"})
+        tokens = set(THEMES["dark"])
+
+        for theme in THEMES.values():
+            self.assertEqual(set(theme), tokens)
+
+        self.assertEqual(THEMES["dark"]["bg"], "#080C12")
+        self.assertEqual(THEMES["light"]["primary"], "#526B91")
+        self.assertEqual(THEMES["maroon"]["primary"], "#850044")
+        self.assertEqual(THEMES["green"]["primary"], "#008B43")
+        self.assertEqual(THEMES["green"]["button_primary"], "#007F3E")
+
+    def test_customtkinter_uses_native_dark_mode_only_for_dark_theme(self):
+        for theme, native_mode in (
+                ("dark", "dark"), ("light", "light"), ("maroon", "light"), ("green", "light")):
+            app = SimpleNamespace(theme_mode=theme)
+            with patch("app_ui.ctk.set_appearance_mode") as set_appearance_mode:
+                RfidApp.apply_theme(app)
+
+            self.assertIs(app.t, THEMES[theme])
+            set_appearance_mode.assert_called_once_with(native_mode)
+
+    def test_green_theme_survives_settings_reload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "ui_settings.json")
+            with patch("app_ui.SETTINGS_FILE", path):
+                save_settings({"server": "http://127.0.0.1:5001", "theme": "green", "page_size": 8})
+                settings = load_settings()
+
+        self.assertEqual(settings["theme"], "green")
 
 
 class ReportCountTests(unittest.TestCase):
